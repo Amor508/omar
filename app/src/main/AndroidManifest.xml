@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Network permissions for Quran mushaf pages and online features -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Location permissions for offline automatic Qibla & Prayer calculations -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- Alarm & Notification permissions for prayer alerts and pre-prayer warnings -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <application
+        android:name=".OmarApplication"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:theme="@style/Theme.MyApplication">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.App.Starting">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+
+        <activity
+            android:name=".LockScreenActivity"
+            android:exported="true"
+            android:directBootAware="true"
+            android:launchMode="singleTop"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:showForAllUsers="true"
+            android:theme="@style/Theme.MyApplication" />
+
+        <!-- Ongoing Foreground Service for continuous prayer countdown -->
+        <service
+            android:name=".service.PrayerForegroundService"
+            android:enabled="true"
+            android:directBootAware="true"
+            android:stopWithTask="false"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Ongoing Prayer Countdown and Notifications" />
+        </service>
+
+        <!-- Dedicated Media Playback Foreground Service for Adhan, Tawashih & Prayers -->
+        <service
+            android:name=".service.AudioService"
+            android:enabled="true"
+            android:directBootAware="true"
+            android:stopWithTask="false"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- System-wide Floating Overlay Service -->
+        <service
+            android:name=".service.PersistentFloatingOverlayService"
+            android:enabled="true"
+            android:stopWithTask="false"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="System Floating Overlay Window" />
+        </service>
+
+        <!-- Android Quick Settings Tile: Mosque Silent Mode -->
+        <service
+            android:name=".service.MosqueSilentTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_mosque"
+            android:label="وضع المسجد الصامت"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Android Quick Settings Tile: Floating Overlay Toggle -->
+        <service
+            android:name=".service.FloatingOverlayTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_overlay"
+            android:label="النافذة العائمة (عمر)"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Android Quick Settings Tile: Next Prayer Countdown -->
+        <service
+            android:name=".service.NextPrayerTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_prayer"
+            android:label="الصلاة القادمة"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- BroadcastReceiver for Prayer Time Alarms, Iqama, Tawashih & Qiyam -->
+        <receiver
+            android:name=".service.PrayerAlarmReceiver"
+            android:enabled="true"
+            android:directBootAware="true"
+            android:exported="false">
+            <intent-filter android:priority="999">
+                <action android:name="com.aistudio.omar.ACTION_PRAYER_ALARM" />
+                <action android:name="com.aistudio.omar.ACTION_PRE_PRAYER_ALARM" />
+                <action android:name="com.aistudio.omar.ACTION_IMMEDIATE_PRE_ATHAN_ALARM" />
+                <action android:name="com.aistudio.omar.ACTION_IQAMA_ALARM" />
+                <action android:name="com.aistudio.omar.ACTION_TAWASHIH_ALARM" />
+                <action android:name="com.aistudio.omar.ACTION_QIYAM_ALARM" />
+                <action android:name="com.aistudio.omar.ACTION_DEEP_SLEEP_WATCHDOG" />
+                <action android:name="com.aistudio.omar.ACTION_START_SILENT_MODE" />
+                <action android:name="com.aistudio.omar.ACTION_RESTORE_RINGER" />
+                <action android:name="com.aistudio.omar.ACTION_STOP_ADHAN" />
+                <action android:name="com.aistudio.omar.ACTION_MARK_PRAYER_DONE_BG" />
+                <action android:name="com.aistudio.omar.ACTION_SNOOZE_PRAYER_REMINDER" />
+                <action android:name="com.aistudio.omar.ACTION_MARK_ATHKAR_DONE_BG" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Hourly Quran & Dua Reminder Receiver -->
+        <receiver
+            android:name=".service.HourlyDhikrReceiver"
+            android:enabled="true"
+            android:directBootAware="true"
+            android:exported="false" />
+
+        <!-- Periodic Salawat on the Prophet ﷺ Reminder Receiver (100% Offline Voices) -->
+        <receiver
+            android:name=".service.SalawatReminderReceiver"
+            android:enabled="true"
+            android:directBootAware="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.aistudio.omar.ACTION_SALAWAT_REMINDER" />
+                <action android:name="com.aistudio.omar.ACTION_SALAWAT_LOG_TASBIH" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Once-Daily Dua Notification Receiver -->
+        <receiver
+            android:name=".service.DailyDuaReminderReceiver"
+            android:enabled="true"
+            android:directBootAware="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.aistudio.omar.ACTION_DAILY_DUA_REMINDER" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Background Offline Download Notification Cancel Receiver -->
+        <receiver
+            android:name=".service.OfflineDownloadNotificationManager$DownloadCancelReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.aistudio.omar.ACTION_CANCEL_OFFLINE_DOWNLOAD" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Smart Athkar Reminders System Receiver -->
+        <receiver
+            android:name=".service.SmartAthkarReceiver"
+            android:enabled="true"
+            android:directBootAware="true"
+            android:exported="false">
+            <intent-filter android:priority="999">
+                <action android:name="com.aistudio.omar.ACTION_TRIGGER_SMART_ATHKAR" />
+                <action android:name="com.aistudio.omar.ACTION_SNOOZE_SMART_ATHKAR" />
+                <action android:name="com.aistudio.omar.ACTION_TEST_SMART_ATHKAR" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Morning & Evening Athkar Notification Receiver -->
+        <receiver
+            android:name=".service.AthkarAlarmReceiver"
+            android:enabled="true"
+            android:directBootAware="true"
+            android:exported="false">
+            <intent-filter android:priority="999">
+                <action android:name="com.aistudio.omar.ACTION_MORNING_ATHKAR" />
+                <action android:name="com.aistudio.omar.ACTION_EVENING_ATHKAR" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Device Unlock Smart Trigger Receiver -->
+        <receiver
+            android:name=".service.DeviceUnlockReceiver"
+            android:enabled="true"
+            android:directBootAware="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.USER_PRESENT" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Boot & Time Change Receiver to restore alarms on reboot, update, or clock change -->
+        <receiver
+            android:name=".service.BootReceiver"
+            android:enabled="true"
+            android:directBootAware="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.USER_UNLOCKED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+
+        <service
+            android:name=".service.MyFirebaseMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- Next Prayer Home Screen AppWidget -->
+        <receiver
+            android:name=".widget.OmarNextPrayerWidget"
+            android:exported="true"
+            android:label="@string/widget_next_prayer_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="com.aistudio.omar.ACTION_REFRESH_NEXT_PRAYER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_next_prayer_info" />
+        </receiver>
+
+        <!-- Full Schedule Home Screen AppWidget -->
+        <receiver
+            android:name=".widget.OmarFullScheduleWidget"
+            android:exported="true"
+            android:label="@string/widget_full_schedule_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="com.aistudio.omar.ACTION_REFRESH_FULL_SCHEDULE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_full_schedule_info" />
+        </receiver>
+
+        <!-- Daily Dhikr & Ayah Home Screen AppWidget -->
+        <receiver
+            android:name=".widget.OmarDailyDhikrWidget"
+            android:exported="true"
+            android:label="@string/widget_daily_dhikr_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="com.aistudio.omar.ACTION_REFRESH_DHIKR" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_daily_dhikr_info" />
+        </receiver>
+
+        <!-- Interactive Tasbih Home Screen AppWidget -->
+        <receiver
+            android:name=".widget.OmarTasbihWidget"
+            android:exported="true"
+            android:label="@string/widget_tasbih_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.aistudio.omar.ACTION_INCREMENT_TASBIH" />
+                <action android:name="com.aistudio.omar.ACTION_RESET_TASBIH" />
+                <action android:name="com.aistudio.omar.ACTION_CYCLE_PHRASE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_tasbih_info" />
+        </receiver>
+
+        <!-- Quran & Khatmah Progress Home Screen AppWidget -->
+        <receiver
+            android:name=".widget.OmarQuranKhatmahWidget"
+            android:exported="true"
+            android:label="@string/widget_quran_khatmah_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="com.aistudio.omar.ACTION_REFRESH_KHATMAH" />
+                <action android:name="com.aistudio.omar.ACTION_COMPLETE_WIRD_TODAY" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quran_khatmah_info" />
+        </receiver>
+        
+        <!-- Prayer Widget Receiver -->
+        <receiver
+            android:name=".ui.widgets.PrayerWidgetReceiver"
+            android:enabled="true"
+            android:exported="true"
+            android:label="@string/widget_glance_prayer_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/prayer_widget_info" />
+        </receiver>
+
+        <!-- FileProvider for sharing Dua and Quran cards as images -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+    </application>
+
+</manifest>

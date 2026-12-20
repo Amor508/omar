@@ -1,0 +1,6 @@
+{
+  "name": "مؤذن عمر",
+  "description": "تطبيق مؤذن عمر لمواقيت الصلاة بدقة، تحديد القبلة، الأذان والتنبيهات الصوتية، المصحف والأذكار، يعمل بالكامل بدون إنترنت.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/notif_persistent_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_notif_theme_sapphire_cyan"
+    android:gravity="center_vertical"
+    android:layoutDirection="rtl"
+    android:orientation="horizontal"
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="10dp">
+
+    <!-- Right side: Next Prayer Info & City/Hijri -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_notif_next_prayer_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="🕌 الصلاة القادمة: العصر (03:45 م)"
+            android:textColor="#FFFFFF"
+            android:textSize="13.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_notif_subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="📍 الجيزة • 15 رمضان 1447 هـ"
+            android:textColor="#DCEEF8"
+            android:textSize="11.5sp" />
+    </LinearLayout>
+
+    <!-- Countdown Pill Badge -->
+    <TextView
+        android:id="@+id/tv_notif_countdown_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/bg_notif_active_prayer_pill"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="5dp"
+        android:text="⏳ 01:24"
+        android:textColor="#FFE082"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <!-- Quick Mute Sound Button (if any alert sound is playing) -->
+    <TextView
+        android:id="@+id/btn_notif_mute_alert"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/bg_notif_glass_pill"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="5dp"
+        android:text="🔇 كتم"
+        android:textColor="#FFFFFF"
+        android:textSize="11sp"
+        android:textStyle="bold" />
+
+</LinearLayout>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="shortcut_quran"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_quran_short"
+        android:shortcutLongLabel="@string/shortcut_quran_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aistudio.omar.prayerapp"
+            android:targetClass="com.example.MainActivity">
+            <extra android:name="EXTRA_NAV_TAB" android:value="MUSHAF_RESUME" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shortcut_azkar"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_azkar_short"
+        android:shortcutLongLabel="@string/shortcut_azkar_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aistudio.omar.prayerapp"
+            android:targetClass="com.example.MainActivity">
+            <extra android:name="EXTRA_NAV_TAB" android:value="AZKAR" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shortcut_radio"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_radio_short"
+        android:shortcutLongLabel="@string/shortcut_radio_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aistudio.omar.prayerapp"
+            android:targetClass="com.example.MainActivity">
+            <extra android:name="EXTRA_NAV_TAB" android:value="RADIO" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shortcut_tasbih"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_tasbih_short"
+        android:shortcutLongLabel="@string/shortcut_tasbih_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aistudio.omar.prayerapp"
+            android:targetClass="com.example.MainActivity">
+            <extra android:name="EXTRA_NAV_TAB" android:value="TASBIH" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shortcut_qibla"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_qibla_short"
+        android:shortcutLongLabel="@string/shortcut_qibla_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aistudio.omar.prayerapp"
+            android:targetClass="com.example.MainActivity">
+            <extra android:name="EXTRA_NAV_TAB" android:value="QIBLA" />
+        </intent>
+    </shortcut>
+</shortcuts>

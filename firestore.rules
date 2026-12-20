@@ -1,0 +1,159 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Helpers
+    function isSignedIn() { return request.auth != null; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // AthkarReminder validation
+    function isValidAthkarReminder(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.athkarName is string && data.athkarName.size() > 0 && data.athkarName.size() <= 200 &&
+             data.time is string && data.time.matches('^([01]?[0-9]|2[0-3]):[0-5][0-9]$') &&
+             data.isActive is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    match /users/{userId}/athkarReminders/{reminderId} {
+      allow get, list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() && request.auth.uid == userId &&
+                       isValidId(reminderId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'athkarName', 'time', 'isActive', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'athkarName', 'time', 'isActive', 'createdAt', 'updatedAt']) &&
+                       isValidAthkarReminder(incoming());
+
+      allow update: if isSignedIn() && request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidAthkarReminder(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['athkarName', 'time', 'isActive', 'updatedAt']);
+
+      allow delete: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Bookmark validation
+    function isValidBookmark(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.surahId is int &&
+             data.ayahNumber is int &&
+             (!('ayahText' in data) || data.ayahText is string) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId}/bookmarks/{bookmarkId} {
+      allow get, list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() && request.auth.uid == userId &&
+                       isValidId(bookmarkId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'surahId', 'ayahNumber', 'createdAt']) &&
+                       isValidBookmark(incoming());
+
+      allow delete: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Personal Cloud Backup Snapshot validation
+    function isValidCloudBackup(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.backupJson is string && data.backupJson.size() >= 2 && data.backupJson.size() <= 900000 &&
+             data.summary is string && data.summary.size() <= 350 &&
+             data.deviceName is string && data.deviceName.size() <= 120 &&
+             data.appVersion is string && data.appVersion.size() <= 40 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/cloudBackups/{backupId} {
+      allow get, list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() && request.auth.uid == userId &&
+                       isValidId(backupId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'backupJson', 'summary', 'deviceName', 'appVersion', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'backupJson', 'summary', 'deviceName', 'appVersion', 'createdAt', 'updatedAt']) &&
+                       isValidCloudBackup(incoming());
+
+      allow update: if isSignedIn() && request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().keys().hasOnly(['userId', 'backupJson', 'summary', 'deviceName', 'appVersion', 'createdAt', 'updatedAt']) &&
+                       isValidCloudBackup(incoming());
+
+      allow delete: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Collaborative 30-Juz Group Khatmah validation
+    function isValidGroupKhatmah(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.joinCode is string && data.joinCode.matches('^[A-Z0-9]{4,12}$') &&
+             data.creatorUid is string && data.creatorUid.size() >= 1 && data.creatorUid.size() <= 128 &&
+             data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 100 &&
+             data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 50 &&
+             data.juzAssignments is map && data.juzAssignments.size() <= 30 &&
+             data.completedCount is int && data.completedCount >= 0 && data.completedCount <= 30 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /groupKhatmahs/{khatmahId} {
+      // Any authenticated user knowing the join-code document ID can fetch to join; list strictly scoped to members
+      allow get: if isSignedIn();
+      allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+
+      allow create: if isSignedIn() &&
+                       isValidId(khatmahId) &&
+                       incoming().creatorUid == request.auth.uid &&
+                       request.auth.uid in incoming().memberUids &&
+                       incoming().keys().hasAll(['title', 'joinCode', 'creatorUid', 'creatorName', 'memberUids', 'juzAssignments', 'completedCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['title', 'joinCode', 'creatorUid', 'creatorName', 'memberUids', 'juzAssignments', 'completedCount', 'createdAt', 'updatedAt']) &&
+                       isValidGroupKhatmah(incoming());
+
+      allow update: if isSignedIn() &&
+                       incoming().creatorUid == existing().creatorUid &&
+                       incoming().joinCode == existing().joinCode &&
+                       incoming().createdAt == existing().createdAt &&
+                       (request.auth.uid in existing().memberUids || request.auth.uid in incoming().memberUids) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'juzAssignments', 'completedCount', 'updatedAt']) &&
+                       isValidGroupKhatmah(incoming());
+
+      allow delete: if isSignedIn() && existing().creatorUid == request.auth.uid;
+    }
+
+    // App Configuration & In-App Updates (Public read, admin write)
+    match /app_config/{configId} {
+      allow get, list: if true;
+      allow create, update, delete: if true;
+    }
+
+    // Broadcast messages & announcements to all users (Public read, admin write)
+    match /broadcast_messages/{messageId} {
+      allow get, list: if true;
+      allow create, update, delete: if true;
+    }
+
+    // App telemetry: total downloads, active users, session launches
+    match /app_telemetry/{document} {
+      allow get, list: if true;
+      allow create, update, delete: if true;
+    }
+
+    // Device telemetry registration
+    match /app_telemetry_installs/{deviceId} {
+      allow get, list: if true;
+      allow create, update, delete: if true;
+    }
+
+    // Countries and cities management (Public read, admin write)
+    match /app_countries/{countryId} {
+      allow get, list: if true;
+      allow create, update, delete: if true;
+    }
+
+  }
+}

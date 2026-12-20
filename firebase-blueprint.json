@@ -1,0 +1,122 @@
+{
+  "entities": {
+    "AthkarReminder": {
+      "title": "AthkarReminder",
+      "description": "User-defined Athkar reminder",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "athkarName": { "type": "string" },
+        "time": { "type": "string", "description": "Time in HH:mm format" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "athkarName", "time", "isActive", "createdAt"]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "User-defined Ayah bookmark",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "surahId": { "type": "integer" },
+        "ayahNumber": { "type": "integer" },
+        "ayahText": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "surahId", "ayahNumber", "createdAt"]
+    },
+    "CloudBackup": {
+      "title": "CloudBackup",
+      "description": "Full cloud-synced user data backup snapshot",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "backupJson": { "type": "string" },
+        "summary": { "type": "string" },
+        "deviceName": { "type": "string" },
+        "appVersion": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "backupJson", "summary", "deviceName", "appVersion", "createdAt", "updatedAt"]
+    },
+    "GroupKhatmah": {
+      "title": "GroupKhatmah",
+      "description": "Collaborative family and friends 30-Juz Quran Khatmah",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "joinCode": { "type": "string" },
+        "creatorUid": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "memberUids": { "type": "array", "items": { "type": "string" } },
+        "juzAssignments": { "type": "object" },
+        "completedCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "joinCode", "creatorUid", "creatorName", "memberUids", "juzAssignments", "completedCount", "createdAt", "updatedAt"]
+    },
+    "BroadcastMessage": {
+      "title": "BroadcastMessage",
+      "description": "Admin broadcast notification to users",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "titleAr": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "messageAr": { "type": "string" },
+        "messageEn": { "type": "string" },
+        "type": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "createdAtMillis": { "type": "integer" },
+        "actionUrl": { "type": "string" }
+      },
+      "required": ["titleAr", "messageAr", "isActive"]
+    },
+    "AppUpdateConfig": {
+      "title": "AppUpdateConfig",
+      "description": "In-app update configuration published by admin",
+      "type": "object",
+      "properties": {
+        "versionCode": { "type": "integer" },
+        "versionName": { "type": "string" },
+        "downloadUrl": { "type": "string" },
+        "releaseDate": { "type": "string" },
+        "isMandatory": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "changelogAr": { "type": "array", "items": { "type": "string" } },
+        "changelogEn": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["versionCode", "versionName", "downloadUrl"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/athkarReminders/{reminderId}": {
+      "schema": { "$ref": "AthkarReminder" },
+      "description": "Athkar reminders for a user"
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "Bookmark" },
+      "description": "Bookmarks for a user"
+    },
+    "/users/{userId}/cloudBackups/{backupId}": {
+      "schema": { "$ref": "CloudBackup" },
+      "description": "Personal cloud backup snapshots per user"
+    },
+    "/groupKhatmahs/{khatmahId}": {
+      "schema": { "$ref": "GroupKhatmah" },
+      "description": "Collaborative 30-Juz Group Khatmah sessions"
+    },
+    "/broadcast_messages/{messageId}": {
+      "schema": { "$ref": "BroadcastMessage" },
+      "description": "Broadcast notifications for all app users"
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "AppUpdateConfig" },
+      "description": "App update configuration"
+    }
+  }
+}

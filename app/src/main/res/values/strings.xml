@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">مؤذن عمر</string>
+    <string name="settings_language">اللغة / Language</string>
+    <string name="settings_language_ar">العربية</string>
+    <string name="settings_language_en">English</string>
+    <string name="widget_next_prayer_title">مؤذن عمر - الصلاة القادمة</string>
+    <string name="widget_next_prayer_desc">عرض الصلاة القادمة والوقت المتبقي للأذان والتاريخ الهجري</string>
+    <string name="widget_full_schedule_title">مؤذن عمر - جدول مواقيت الصلاة</string>
+    <string name="widget_full_schedule_desc">عرض جميع مواقيت الصلاة اليومية والإقامة والتاريخ الهجري</string>
+    <string name="widget_daily_dhikr_title">مؤذن عمر - ذكر وآية اليوم</string>
+    <string name="widget_daily_dhikr_desc">بطاقة إسلامية متجددة تعرض آية أو ذكراً يومياً مع الفضل وميزة التحديث</string>
+    <string name="widget_tasbih_title">مؤذن عمر - المسبحة السريعة</string>
+    <string name="widget_tasbih_desc">عداد تسبيح فوري من الشاشة الرئيسية بنقرة زر واحدة دون الحاجة للدخول للتطبيق</string>
+    <string name="widget_quran_khatmah_title">مؤذن عمر - المصحف والختمة</string>
+    <string name="widget_quran_khatmah_desc">عرض صفحة مصحف المدينة الحالية ونسبة إنجاز الختمة وآية اليوم مع فتح الصفحة بضغطة واحدة</string>
+    <string name="widget_glance_prayer_title">مؤذن عمر - بطاقة الصلاة المباشرة</string>
+    <string name="shortcut_quran_short">مواصلة المصحف</string>
+    <string name="shortcut_quran_long">فتح مصحف المدينة عند آخر صفحة توقفت عندها</string>
+    <string name="shortcut_radio_short">إذاعة القرآن</string>
+    <string name="shortcut_radio_long">الاستماع إلى إذاعات القرآن المباشرة 24/7</string>
+    <string name="shortcut_azkar_short">الأذكار اليومية</string>
+    <string name="shortcut_azkar_long">أذكار الصباح والمساء وحصن المسلم</string>
+    <string name="shortcut_qibla_short">اتجاه القبلة</string>
+    <string name="shortcut_qibla_long">تحديد اتجاه القبلة بدقة</string>
+    <string name="shortcut_tasbih_short">السبحة الإلكترونية</string>
+    <string name="shortcut_tasbih_long">عداد التسبيح والأذكار التفاعلي</string>
+</resources>

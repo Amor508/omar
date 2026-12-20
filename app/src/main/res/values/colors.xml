@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#0E1F33</color>
+    <color name="gold_color">#F3D179</color>
+    <color name="emerald_bg">#0A1A2F</color>
+    <color name="card_bg">#112B44</color>
+    <color name="text_muted">#B8D0E0</color>
+    <color name="white">#FFFFFF</color>
+</resources>
